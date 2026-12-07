@@ -1,3 +1,5 @@
 /GEMMul8/.vscode
 *.sh
 *.json
+!benchmarks/*.json
+build-win-*/

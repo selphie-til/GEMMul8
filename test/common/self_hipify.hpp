@@ -12,19 +12,26 @@
     #include <hipblaslt/hipblaslt-version.h>
     #include <hip/hip_complex.h>
 
-    #include <amd_smi/amdsmi.h>
-    #include <hiprand/hiprand_kernel.h>
+    #if !defined(_WIN32) && __has_include(<amd_smi/amdsmi.h>)
+        #define GEMMUL8_HAS_AMDSMI 1
+        #include <amd_smi/amdsmi.h>
+    #else
+        #define GEMMUL8_HAS_AMDSMI 0
+    #endif
+    #if __has_include(<hiprand/hiprand_kernel.h>)
+        #include <hiprand/hiprand_kernel.h>
+        #define curandState           hiprandState
+        #define curand_init           hiprand_init
+        #define curand_uniform_double hiprand_uniform_double
+        #define curand_normal_double  hiprand_normal_double
+    #endif
 
-    #define curandState           hiprandState
-    #define curand_init           hiprand_init
-    #define curand_uniform_double hiprand_uniform_double
-    #define curand_normal_double  hiprand_normal_double
-
-    #define nvmlShutdown amdsmi_shut_down
-    #define NVML_SUCCESS AMDSMI_STATUS_SUCCESS
-    #define nvmlReturn_t amdsmi_status_t
-    #define nvmlInit()   amdsmi_init(AMDSMI_INIT_AMD_GPUS)
-    #define nvmlDevice_t amdsmi_processor_handle
+    #if GEMMUL8_HAS_AMDSMI
+        #define nvmlShutdown amdsmi_shut_down
+        #define NVML_SUCCESS AMDSMI_STATUS_SUCCESS
+        #define nvmlReturn_t amdsmi_status_t
+        #define nvmlInit()   amdsmi_init(AMDSMI_INIT_AMD_GPUS)
+        #define nvmlDevice_t amdsmi_processor_handle
 
 namespace getWatt {
 inline const char *nvmlErrorString(amdsmi_status_t result) {
@@ -63,6 +70,7 @@ inline amdsmi_status_t nvmlDeviceGetPowerUsage(amdsmi_processor_handle device, u
     return AMDSMI_STATUS_SUCCESS;
 }
 } // namespace getWatt
+    #endif
 
 #elif defined(__CUDACC__)
     #include <curand_kernel.h>

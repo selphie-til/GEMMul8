@@ -465,13 +465,14 @@ template <typename T, typename TAlpha, typename TBeta,
           Backend BACKEND, unsigned NUM_MODULI,
           cublasFillMode_t UPLO, bool isTRTRMM, bool HERMITIAN, bool HERK>
 void undo_scaling(
-    cudaStream_t stream,
-    unsigned m, unsigned n,
+    const cudaStream_t stream,
+    const unsigned m, const unsigned n,
     common::mid_t<BACKEND, common::isComplex<T>> *C_mid,
-    size_t ldc_mid, size_t incC_mid, T *C, size_t ldc,
-    const int16_t *sftA, const int16_t *sftB,
+    const size_t ldc_mid, const size_t incC_mid,
+    T *const C, const size_t ldc,
+    const int16_t *const sftA, const int16_t *const sftB,
     const TAlpha *alpha, const TBeta *beta,
-    crt_tail<BACKEND> tail //
+    const crt_tail<BACKEND> tail //
 ) {
     if (tail.grouped) {
         undo_scaling_impl<T, TAlpha, TBeta, BACKEND, NUM_MODULI, UPLO, isTRTRMM, HERMITIAN, true, HERK>(
